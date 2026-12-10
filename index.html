@@ -1867,10 +1867,11 @@
           ${renderSortTh(type, 'model', '차명', 'sticky-col')}
           ${renderSortTh(type, 'year', '년도')}
           ${renderSortTh(type, 'maker', '제작사')}
+          ${renderSortTh(type, 'item', '시험항목')}
+          ${renderSortTh(type, 'note', '진행사항(비고)')}
           ${renderSortTh(type, 'progress', '진행률')}
           ${stepNames.map((s, idx) => renderSortTh(type, `step_${idx}`, s)).join('')}
           ${renderSortTh(type, dateKey, dateLabel)}
-          ${renderSortTh(type, 'note', '진행사항(비고)')}
           <th>수정</th>
         </tr>
       </thead>
@@ -1878,7 +1879,7 @@
     `;
 
     if (list.length === 0) {
-      html += `<tr><td colspan="${stepNames.length + 7}" style="padding:30px; color:#64748b;">조건에 맞는 데이터가 없습니다.</td></tr>`;
+      html += `<tr><td colspan="${stepNames.length + 8}" style="padding:30px; color:#64748b;">조건에 맞는 데이터가 없습니다.</td></tr>`;
     } else {
       list.forEach(item => {
         const steps = item.steps || Array(stepNames.length).fill('○');
@@ -1891,6 +1892,8 @@
             <td class="sticky-col">${escapeHtml(item.model)}</td>
             <td>${escapeHtml(item.year)}</td>
             <td>${escapeHtml(item.maker)}</td>
+            <td style="text-align:left;">${escapeHtml(item.item || '-')}</td>
+            <td class="note-cell" onclick="openEditModal('${item.id}')" title="${escapeHtml(item.note)}">${escapeHtml(item.note || '메모 입력')}</td>
             <td>
               <div class="prog-wrap">
                 <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
@@ -1906,7 +1909,6 @@
               return `<td><button type="button" class="${cls}" title="${stepNames[idx]}: ${val}" onclick="toggleStep('${type}', '${item.id}', ${idx})">${icon}</button></td>`;
             }).join('')}
             <td>${escapeHtml(dateVal || '-')}</td>
-            <td class="note-cell" onclick="openEditModal('${item.id}')" title="${escapeHtml(item.note)}">${escapeHtml(item.note || '메모 입력')}</td>
             <td><button class="icon-btn" onclick="openEditModal('${item.id}')">✏️</button></td>
           </tr>
         `;
