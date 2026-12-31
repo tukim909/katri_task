@@ -1047,12 +1047,33 @@
     schedule: [],
     service: []
   };
-  let sortState = {
+  const DEFAULT_SORT_STATE = {
     sigye: { key: '', dir: 'asc' },
     glass: { key: '', dir: 'asc' },
     belt: { key: '', dir: 'asc' },
     service: { key: 'seq', dir: 'asc' }
   };
+  function loadSortState() {
+    try {
+      const saved = localStorage.getItem('board_sort_state');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          sigye: { ...DEFAULT_SORT_STATE.sigye, ...(parsed.sigye || {}) },
+          glass: { ...DEFAULT_SORT_STATE.glass, ...(parsed.glass || {}) },
+          belt: { ...DEFAULT_SORT_STATE.belt, ...(parsed.belt || {}) },
+          service: { ...DEFAULT_SORT_STATE.service, ...(parsed.service || {}) }
+        };
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_SORT_STATE));
+  }
+  function saveSortState() {
+    try {
+      localStorage.setItem('board_sort_state', JSON.stringify(sortState));
+    } catch (e) {}
+  }
+  let sortState = loadSortState();
   let selectedScheduleId = '';
   let isOfflineMode = false;
   let isScheduleFromSeed = false;
@@ -1317,6 +1338,7 @@
       sortState[tab].key = key;
       sortState[tab].dir = 'asc';
     }
+    saveSortState();
     renderTable();
   };
 
@@ -1860,7 +1882,7 @@
 
     const table = document.getElementById('dataTable');
     const dateKey = type === 'glass' ? 'doneDate' : 'dynamicDate';
-    const dateLabel = type === 'glass' ? '시험완료일' : '동하중예정일';
+    const dateLabel = type === 'glass' ? '시험완료일' : '동하중인계일';
     let html = `
       <thead>
         <tr>
@@ -2251,7 +2273,7 @@
       const isGlass = currentTab === 'glass';
       const defaultItem = isGlass ? '제105조_창유리' : '제112조3_좌석안전띠';
       const dateField = isGlass ? 'doneDate' : 'dynamicDate';
-      const dateLabel = isGlass ? '시험완료일' : '동하중예정일';
+      const dateLabel = isGlass ? '시험완료일' : '동하중인계일';
       const d = item || { year: '2026', maker: '', model: '', item: defaultItem, [dateField]: '', note: '' };
       fields.innerHTML = `
         <div class="form-group"><label>조사년도 *</label><input id="f_year" value="${escapeHtml(d.year)}" required /></div>
@@ -2792,7 +2814,7 @@
     const beltRows = state.belt.map(x => {
       const row = { '조사년도': x.year, '제작사': x.maker, '차명': x.model, '시험항목': x.item };
       BELT_STEPS.forEach((s, i) => { row[s] = (x.steps || [])[i] || '○'; });
-      row['동하중예정일'] = x.dynamicDate;
+      row['동하중인계일'] = x.dynamicDate;
       row['진행사항'] = x.note;
       return row;
     });
